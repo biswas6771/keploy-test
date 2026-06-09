@@ -1,120 +1,29 @@
-name
-:
- Keploy Tests
-on
-:
+name: Keploy Tests
 
-  
-push
-:
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
-    
-branches
-:
- 
-[
- main 
-]
-
-  
-pull_request
-:
-
-    
-branches
-:
- 
-[
- main 
-]
-
-jobs
-:
-
-  
-keploy-tests
-:
-
-    
-runs-on
-:
- ubuntu
--
-latest
-    
-steps
-:
-
-      
--
- 
-uses
-:
- actions/checkout@v4
-      
--
- 
-name
-:
- Set up Node
-        
-uses
-:
- actions/setup
--
-node@v4
-        
-with
-:
-
-          
-node-version
-:
- 
-"20"
-
-      
--
- 
-name
-:
- Install Keploy CLI
-        
-run
-:
- 
-|
-
+jobs:
+  keploy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Keploy CLI
+        run: |
           curl --silent -O -L https://keploy.io/ent/install.sh \
             && source install.sh
-
-      
--
- 
-name
-:
- Run Keploy Test Suite
-        
-env
-:
-
-          
-KEPLOY_API_KEY
-:
- $
-{
-{
- secrets.KEPLOY_API_KEY 
-}
-}
-
-        
-run
-:
- 
-|
-
-          export KEPLOY_API_KEY=**** && keploy test-suite \
+      - name: Run Keploy Test Suite
+        env:
+          KEPLOY_API_KEY: ${{ secrets.KEPLOY_API_KEY }}
+        run: |
+          export KEPLOY_API_KEY=01+2kJeJg0Fe9m6PbA== && keploy test-suite \
             --app=63d03923-72df-48f4-aee2-24f1a9db6217 \
             --base-path https://jsonplaceholder.typicode.com \
             --cloud
